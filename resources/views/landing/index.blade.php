@@ -1,154 +1,644 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Peminjaman Buku Tanah - ATR/BPN</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E-Warkah — ATR/BPN</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          navy: '#0d2340',
+          gold: '#c9a84c',
+          'gold-light': '#e8c97a',
+          cream: '#f8f5ef',
+          'text-dark': '#1a2e44',
+          'text-muted': '#6b7f94',
+          'green-verify': '#5ecf8a',
+        },
+        fontFamily: {
+          playfair: ['"Playfair Display"', 'serif'],
+          dm: ['"DM Sans"', 'sans-serif'],
+        },
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'DM Sans', sans-serif; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .animate-fadeup { animation: fadeUp 0.8s ease both; }
+  .badge-dot      { animation: pulse-dot 2s infinite; }
+  .doc-line       { animation: shimmer 2.5s infinite; }
+  .doc-line-delay-1 { animation-delay: 0.3s; }
+  .doc-line-delay-2 { animation-delay: 0.6s; }
+
+  /* SPA pages */
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.35s ease both; }
+
+  /* Nav underline */
+  .nav-link { position: relative; transition: color 0.2s; }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0; right: 0;
+    height: 1px;
+    background: #c9a84c;
+    transform: scaleX(0);
+    transition: transform 0.25s;
+    transform-origin: left;
+  }
+  .nav-link:hover::after,
+  .nav-link.active::after { transform: scaleX(1); }
+  .nav-link.active { color: white !important; opacity: 1 !important; }
+
+  /* Feature card top border */
+  .feature-card {
+    position: relative; overflow: hidden;
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, #c9a84c, #e8c97a);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .feature-card:hover::before { transform: scaleX(1); }
+
+  /* Hero bg */
+  .hero-grid::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.07) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .hero-grid::after {
+    content: '';
+    position: absolute;
+    top: -100px; right: -100px;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.12) 0%, transparent 70%);
+  }
+
+  /* Mobile menu */
+  #mobile-menu {
+    transition: max-height 0.3s ease, opacity 0.3s ease;
+    max-height: 0; opacity: 0; overflow: hidden;
+  }
+  #mobile-menu.open { max-height: 300px; opacity: 1; }
+
+  /* Steps */
+  .step-item { position: relative; }
+  .step-item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 23px; top: 52px; bottom: -20px;
+    width: 2px;
+    background: linear-gradient(to bottom, rgba(201,168,76,0.4), transparent);
+  }
+
+  /* FAQ */
+  .faq-body {
+    max-height: 0; overflow: hidden; opacity: 0;
+    transition: max-height 0.3s ease, opacity 0.3s ease;
+  }
+  .faq-body.open { max-height: 200px; opacity: 1; }
+  .faq-plus { transition: transform 0.3s; display: inline-block; }
+  .faq-plus.open { transform: rotate(45deg); }
+
+  /* Login page */
+  .login-bg {
+    background: linear-gradient(135deg, #0d2340 0%, #1a3a5c 55%, #0a1e33 100%);
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+  }
+  .login-bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.07) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+  }
+  .login-bg::after {
+    content: '';
+    position: absolute;
+    top: -150px; right: -150px;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(201,168,76,0.10) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .login-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(201,168,76,0.2);
+  }
+  .login-input {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(201,168,76,0.2);
+    color: white;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .login-input::placeholder { color: rgba(255,255,255,0.35); }
+  .login-input:focus {
+    outline: none;
+    border-color: #c9a84c;
+    background: rgba(201,168,76,0.07);
+  }
+  .login-input:focus + .input-icon svg { stroke: #c9a84c; }
+  .input-wrapper { position: relative; }
+  .input-icon {
+    position: absolute;
+    left: 14px; top: 50%; transform: translateY(-50%);
+    pointer-events: none;
+  }
+  @keyframes loginFadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .login-animate { animation: loginFadeUp 0.7s ease both; }
+  .login-animate-delay { animation: loginFadeUp 0.7s 0.15s ease both; }
+</style>
 </head>
-<body class="bg-gray-50">
-    <!-- Header -->
-    <nav class="bg-green-700 shadow-lg">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-20">
-                <div class="flex items-center space-x-4">
-                    <div class="flex-shrink-0">
-                        <svg class="h-12 w-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
-                        </svg>
-                    </div>
-                    <div>
-                        <h1 class="text-xl font-bold text-white">Sistem Peminjaman Buku Tanah</h1>
-                        <p class="text-sm text-green-100">ATR/BPN</p>
-                    </div>
-                </div>
-                <div class="flex items-center">
-                    <a href="{{ route('login') }}" class="bg-white text-green-700 px-6 py-2 rounded-lg hover:bg-green-50 transition font-semibold shadow-md">
-                        Login Petugas
-                    </a>
-                </div>
-            </div>
-        </div>
-    </nav>
+<body class="bg-cream text-text-dark min-h-screen overflow-x-hidden">
 
-    <!-- Hero Section -->
-    <div class="bg-gradient-to-br from-green-600 to-green-800 text-white py-20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center">
-                <h2 class="text-4xl font-extrabold sm:text-5xl md:text-6xl">
-                    Sistem Peminjaman <span class="text-yellow-300">Buku Tanah</span>
-                </h2>
-                <p class="mt-3 max-w-md mx-auto text-base text-green-100 sm:text-lg md:mt-5 md:text-xl md:max-w-3xl">
-                    Kelola peminjaman dokumen buku tanah dengan mudah, cepat, dan terorganisir
-                </p>
-                <div class="mt-10 flex justify-center gap-4">
-                    <a href="{{ route('login') }}" class="inline-flex items-center px-8 py-3 border border-transparent text-base font-medium rounded-md text-green-700 bg-white hover:bg-green-50 shadow-lg">
-                        Akses Sistem
-                    </a>
-                </div>
-            </div>
-        </div>
+<!-- ══════════════════════════ NAV ══════════════════════════ -->
+<nav class="fixed top-0 left-0 right-0 z-50 border-b border-gold/25"
+     style="background:rgba(13,35,64,0.96);backdrop-filter:blur(12px);">
+  <div class="flex items-center justify-between h-[72px]" style="padding:0 clamp(24px,4vw,60px);">
+
+    <a href="#" onclick="showPage('beranda');return false;" class="flex items-center gap-3 no-underline flex-shrink-0">
+      <div class="rounded-lg flex items-center justify-center font-playfair font-bold text-navy flex-shrink-0"
+           style="background:linear-gradient(135deg,#c9a84c,#e8c97a);width:36px;height:36px;font-size:14px;">EW</div>
+      <span class="font-playfair text-lg font-semibold text-white tracking-wide">E-<span class="text-gold">Warkah</span></span>
+    </a>
+
+    <ul class="hidden lg:flex items-center gap-9 list-none">
+      <li><a href="#" onclick="showPage('beranda');return false;" class="nav-link active text-white/75 hover:text-white text-sm tracking-wide" data-page="beranda">Beranda</a></li>
+      <li><a href="#" onclick="showPage('history');return false;" class="nav-link text-white/75 hover:text-white text-sm tracking-wide" data-page="history">History Peminjaman</a></li>
+      <li><a href="#" onclick="showPage('panduan');return false;" class="nav-link text-white/75 hover:text-white text-sm tracking-wide" data-page="panduan">Panduan</a></li>
+      <li><a href="#" onclick="showPage('tentang');return false;" class="nav-link text-white/75 hover:text-white text-sm tracking-wide" data-page="tentang">Tentang</a></li>
+    </ul>
+
+    <div class="flex items-center gap-3">
+      <!-- Tombol Masuk → ke halaman login -->
+      <a href="{{ route('login') }}" onclick="showPage('login');return false;"
+         class="inline-flex items-center gap-2 px-4 md:px-5 py-2 border border-gold rounded-md text-gold text-sm font-medium tracking-wider transition-all duration-200 hover:bg-gold hover:text-navy no-underline">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+          <polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+        </svg>
+        <span class="hidden sm:inline">Masuk</span>
+      </a>
+      <button id="hamburger" class="lg:hidden flex flex-col justify-center items-center w-9 h-9 gap-1.5 rounded-md border border-white/20 hover:border-white/40 transition-colors" aria-label="Menu">
+        <span class="block w-5 h-0.5 bg-white/80 transition-all duration-300" id="bar1"></span>
+        <span class="block w-5 h-0.5 bg-white/80 transition-all duration-300" id="bar2"></span>
+        <span class="block w-5 h-0.5 bg-white/80 transition-all duration-300" id="bar3"></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="lg:hidden border-t border-gold/15" style="background:rgba(13,35,64,0.98);">
+    <ul class="flex flex-col list-none px-6 py-3 gap-0">
+      <li><a href="#" onclick="showPage('beranda');closeMobile();return false;" class="block py-3 text-white text-sm border-b border-white/5">Beranda</a></li>
+      <li><a href="#" onclick="showPage('history');closeMobile();return false;" class="block py-3 text-white/70 hover:text-white text-sm border-b border-white/5 transition-colors">History Peminjaman</a></li>
+      <li><a href="#" onclick="showPage('panduan');closeMobile();return false;" class="block py-3 text-white/70 hover:text-white text-sm border-b border-white/5 transition-colors">Panduan</a></li>
+      <li><a href="#" onclick="showPage('tentang');closeMobile();return false;" class="block py-3 text-white/70 hover:text-white text-sm border-b border-white/5 transition-colors">Tentang</a></li>
+      <li><a href="{{ route('login') }}" onclick="showPage('login');closeMobile();return false;" class="block py-3 text-gold hover:text-gold-light text-sm transition-colors">Masuk</a></li>
+    </ul>
+  </div>  
+</nav>
+
+
+<!-- ══════════════════════ PAGE: BERANDA ══════════════════════ -->
+<div id="page-beranda" class="page active">
+
+  <section class="relative min-h-screen flex items-center overflow-hidden pt-[72px]"
+           style="padding-left:clamp(24px,4vw,60px);padding-right:clamp(24px,4vw,60px);">
+    <div class="hero-grid absolute inset-0 z-0"
+         style="background:linear-gradient(135deg,#0d2340 0%,#1a3a5c 55%,#0a1e33 100%);"></div>
+
+    <div class="relative z-10 w-full max-w-xl animate-fadeup py-16 lg:py-0">
+      <div class="inline-flex items-center gap-2 px-3 py-1.5 border border-gold/25 rounded-full text-xs font-medium text-gold-light uppercase tracking-widest mb-7"
+           style="background:rgba(201,168,76,0.08);">
+        <span class="badge-dot w-1.5 h-1.5 bg-gold rounded-full"></span>
+        Kantor Pertanahan Morowali
+      </div>
+      <h1 class="font-playfair font-bold text-white leading-tight mb-5"
+          style="font-size:clamp(36px,5.5vw,62px);letter-spacing:-0.01em;">
+        Layanan
+        <span class="text-gold block">E-WARKAH</span>
+      </h1>
+      <p class="text-base leading-relaxed font-light text-white/60 max-w-md mb-10">
+        Sistem elektronik peminjaman Buku Tanah/Surat Ukur dan Warkah.
+      </p>
+      <div class="flex flex-wrap gap-4 items-center">
+        <a href="#" onclick="showPage('history');return false;"
+           class="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-lg text-sm font-medium text-navy no-underline transition-all duration-200 hover:-translate-y-0.5"
+           style="background:linear-gradient(135deg,#c9a84c,#e8c97a);box-shadow:0 4px 20px rgba(201,168,76,0.3);">
+          Mulai Sekarang
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </a>
+        <a href="#" onclick="showPage('panduan');return false;"
+           class="inline-flex items-center gap-2 px-6 py-3.5 border border-white/20 rounded-lg text-sm text-white/75 hover:border-white/45 hover:text-white transition-all duration-200 no-underline">
+          Pelajari Lebih Lanjut
+        </a>
+      </div>
     </div>
 
-    <!-- Features -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
-        <h3 class="text-3xl font-bold text-center text-gray-800 mb-12">Fitur Unggulan</h3>
-        
-        <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-            <div class="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition">
-                <div class="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                    <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                </div>
-                <h3 class="text-xl font-semibold mb-3 text-gray-800">Manajemen Dokumen</h3>
-                <p class="text-gray-600">Kelola data buku tanah berdasarkan nomor hak, desa, dan seksi dengan sistem yang terorganisir</p>
+    <!-- Visual Card desktop -->
+    <div class="absolute w-80 xl:w-96 z-10 hidden lg:flex items-center"
+         style="right:clamp(24px,4vw,60px);top:72px;bottom:0;">
+      <div class="relative w-full">
+        <div class="absolute -top-3 left-3 -right-3 h-full rounded-2xl border border-gold/10"
+             style="background:rgba(255,255,255,0.03);"></div>
+        <div class="rounded-2xl p-6 border border-gold/20" style="background:rgba(255,255,255,0.05);backdrop-filter:blur(10px);">
+          <div class="flex justify-between items-start mb-6">
+            <div class="w-12 h-12 border-2 border-gold rounded-full flex items-center justify-center text-gold text-xs font-semibold text-center leading-tight p-1">BPN<br>RI</div>
+            <div class="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border border-green-verify/25 text-green-verify" style="background:rgba(94,207,138,0.1);">
+              <span class="w-1.5 h-1.5 bg-green-verify rounded-full"></span>Terverifikasi
             </div>
-
-            <div class="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition">
-                <div class="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                    <svg class="w-8 h-8 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
-                    </svg>
-                </div>
-                <h3 class="text-xl font-semibold mb-3 text-gray-800">Tracking Peminjaman</h3>
-                <p class="text-gray-600">Pantau status peminjaman, tanggal pinjam, dan pengembalian dokumen secara real-time</p>
-            </div>
-
-            <div class="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition">
-                <div class="bg-yellow-100 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                    <svg class="w-8 h-8 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
-                    </svg>
-                </div>
-                <h3 class="text-xl font-semibold mb-3 text-gray-800">Dokumentasi Lengkap</h3>
-                <p class="text-gray-600">Simpan bukti foto peminjaman dan catatan penting untuk setiap transaksi</p>
-            </div>
-
-            <div class="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition">
-                <div class="bg-purple-100 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                    <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
-                    </svg>
-                </div>
-                <h3 class="text-xl font-semibold mb-3 text-gray-800">Data Peminjam</h3>
-                <p class="text-gray-600">Catat identitas peminjam dan tujuan peminjaman untuk akuntabilitas yang lebih baik</p>
-            </div>
-
-            <div class="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition">
-                <div class="bg-red-100 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                    <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                    </svg>
-                </div>
-                <h3 class="text-xl font-semibold mb-3 text-gray-800">Laporan & Statistik</h3>
-                <p class="text-gray-600">Generate laporan peminjaman dan statistik untuk monitoring dan evaluasi</p>
-            </div>
-
-            <div class="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition">
-                <div class="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mb-6">
-                    <svg class="w-8 h-8 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
-                    </svg>
-                </div>
-                <h3 class="text-xl font-semibold mb-3 text-gray-800">Pencarian Cepat</h3>
-                <p class="text-gray-600">Cari dokumen berdasarkan nomor hak, desa, atau nama peminjam dengan cepat</p>
-            </div>
+          </div>
+          <div class="flex flex-col gap-2.5">
+            <div class="doc-line h-2 rounded w-full" style="background:rgba(255,255,255,0.08);"></div>
+            <div class="doc-line doc-line-delay-1 h-2 rounded w-3/4" style="background:rgba(255,255,255,0.08);"></div>
+            <div class="doc-line h-2 rounded w-full" style="background:rgba(255,255,255,0.08);"></div>
+            <div class="doc-line doc-line-delay-2 h-2 rounded w-1/2" style="background:rgba(255,255,255,0.08);"></div>
+            <div class="doc-line doc-line-delay-1 h-2 rounded w-3/4" style="background:rgba(255,255,255,0.08);"></div>
+          </div>
+          <div class="flex justify-between mt-5 pt-4 border-t border-white/5">
+            <div><div class="text-xs text-white/40">No. Warkah</div><div class="text-xs text-white/70 font-medium mt-0.5">#WRK-2024-0891</div></div>
+            <div><div class="text-xs text-white/40">Tanggal</div><div class="text-xs text-white/70 font-medium mt-0.5">08 Mar 2026</div></div>
+            <div><div class="text-xs text-white/40">Kantor</div><div class="text-xs text-white/70 font-medium mt-0.5">Pusat</div></div>
+          </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-navy border-t border-gold/15" style="padding:36px clamp(24px,4vw,60px);">
+    <div class="flex flex-col sm:flex-row justify-between items-center gap-5 text-center sm:text-left">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-lg flex items-center justify-center font-playfair font-bold text-navy text-sm" style="background:linear-gradient(135deg,#c9a84c,#e8c97a);">EW</div>
+        <span class="font-playfair text-base text-white">E-<span class="text-gold">Warkah</span></span>
+      </div>
+      <p class="text-xs text-white/35 leading-relaxed">© 2026 Kementerian Agraria dan Tata Ruang / Badan Pertanahan Nasional RI.<br>Hak Cipta Dilindungi Undang-Undang.</p>
+    </div>
+  </footer>
+</div>
+
+
+<!-- ══════════════════ PAGE: HISTORY PEMINJAMAN ══════════════════ -->
+<div id="page-history" class="page">
+  <div class="pt-[72px]">
+
+    <div class="relative overflow-hidden" style="background:linear-gradient(135deg,#0d2340,#1a3a5c);padding:64px clamp(24px,4vw,60px) 56px;">
+      <div class="absolute inset-0" style="background-image:linear-gradient(rgba(201,168,76,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.06) 1px,transparent 1px);background-size:60px 60px;"></div>
+      <div class="relative max-w-2xl animate-fadeup">
+        <p class="text-xs font-medium text-gold uppercase tracking-widest mb-3">Layanan Utama</p>
+        <h1 class="font-playfair font-bold text-white leading-tight mb-4" style="font-size:clamp(30px,4vw,50px);">
+          Layanan Pertanahan yang<br><span class="text-gold">Modern & Terpercaya</span>
+        </h1>
+        <p class="text-white/60 text-sm leading-relaxed max-w-lg">
+          Kami menghadirkan sistem pengelolaan warkah tanah yang efisien, aman, dan mudah digunakan untuk seluruh masyarakat Indonesia.
+        </p>
+      </div>
     </div>
 
-    <!-- Stats Section -->
-    <div class="bg-green-700 text-white py-16">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 text-center">
-                <div>
-                    <div class="text-4xl font-bold text-yellow-300">100%</div>
-                    <div class="mt-2 text-green-100">Digital</div>
-                </div>
-                <div>
-                    <div class="text-4xl font-bold text-yellow-300">24/7</div>
-                    <div class="mt-2 text-green-100">Akses Sistem</div>
-                </div>
-                <div>
-                    <div class="text-4xl font-bold text-yellow-300">Aman</div>
-                    <div class="mt-2 text-green-100">& Terpercaya</div>
-                </div>
-                <div>
-                    <div class="text-4xl font-bold text-yellow-300">Mudah</div>
-                    <div class="mt-2 text-green-100">Digunakan</div>
-                </div>
-            </div>
+    <section class="bg-cream" style="padding:64px clamp(24px,4vw,60px);">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
+        <div class="feature-card bg-white border border-black/5 rounded-2xl p-7 hover:-translate-y-1 hover:border-gold/25 hover:shadow-xl">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5" style="background:rgba(201,168,76,0.1);">📁</div>
+          <h3 class="font-playfair text-lg font-semibold text-navy mb-2.5">Peminjaman Warkah</h3>
+          <p class="text-sm text-text-muted leading-relaxed">Ajukan peminjaman warkah tanah secara daring tanpa perlu mengunjungi kantor. Proses cepat dan mudah.</p>
         </div>
-    </div>
+        <div class="feature-card bg-white border border-black/5 rounded-2xl p-7 hover:-translate-y-1 hover:border-gold/25 hover:shadow-xl">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5" style="background:rgba(201,168,76,0.1);">🔍</div>
+          <h3 class="font-playfair text-lg font-semibold text-navy mb-2.5">Penelusuran Dokumen</h3>
+          <p class="text-sm text-text-muted leading-relaxed">Telusuri riwayat dan status dokumen warkah tanah Anda dengan sistem pencarian yang akurat dan real-time.</p>
+        </div>
+        <div class="feature-card bg-white border border-black/5 rounded-2xl p-7 hover:-translate-y-1 hover:border-gold/25 hover:shadow-xl">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5" style="background:rgba(201,168,76,0.1);">🔒</div>
+          <h3 class="font-playfair text-lg font-semibold text-navy mb-2.5">Keamanan Data</h3>
+          <p class="text-sm text-text-muted leading-relaxed">Dokumen pertanahan dijaga dengan enkripsi tingkat tinggi dan sistem autentikasi berlapis sesuai standar pemerintah.</p>
+        </div>
+        <div class="feature-card bg-white border border-black/5 rounded-2xl p-7 hover:-translate-y-1 hover:border-gold/25 hover:shadow-xl">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5" style="background:rgba(201,168,76,0.1);">📋</div>
+          <h3 class="font-playfair text-lg font-semibold text-navy mb-2.5">Riwayat Lengkap</h3>
+          <p class="text-sm text-text-muted leading-relaxed">Pantau seluruh riwayat transaksi peminjaman warkah Anda kapan saja dengan laporan yang lengkap dan transparan.</p>
+        </div>
+        <div class="feature-card bg-white border border-black/5 rounded-2xl p-7 hover:-translate-y-1 hover:border-gold/25 hover:shadow-xl">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5" style="background:rgba(201,168,76,0.1);">⚡</div>
+          <h3 class="font-playfair text-lg font-semibold text-navy mb-2.5">Proses Cepat</h3>
+          <p class="text-sm text-text-muted leading-relaxed">Pengajuan diproses dalam hitungan jam. Tidak perlu antre panjang, semua bisa dilakukan dari genggaman Anda.</p>
+        </div>
+        <div class="feature-card bg-white border border-black/5 rounded-2xl p-7 hover:-translate-y-1 hover:border-gold/25 hover:shadow-xl">
+          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5" style="background:rgba(201,168,76,0.1);">🏛️</div>
+          <h3 class="font-playfair text-lg font-semibold text-navy mb-2.5">Resmi & Sah</h3>
+          <p class="text-sm text-text-muted leading-relaxed">Seluruh layanan berdasarkan regulasi Kementerian ATR/BPN yang berlaku dan diakui secara hukum di Indonesia.</p>
+        </div>
+      </div>
 
-    <!-- Footer -->
-    <footer class="bg-gray-800 text-white py-8">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center">
-                <p class="text-gray-300">&copy; 2026 Sistem Peminjaman Buku Tanah - ATR/BPN</p>
-                <p class="text-gray-400 text-sm mt-2">Kementerian Agraria dan Tata Ruang/Badan Pertanahan Nasional</p>
-            </div>
+      <!-- CTA Banner -->
+      <div class="rounded-2xl p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6"
+           style="background:linear-gradient(135deg,#0d2340,#1a3a5c);">
+        <div>
+          <h3 class="font-playfair text-xl font-semibold text-white mb-1.5">Siap Mengajukan Warkah?</h3>
+          <p class="text-white/50 text-sm">Daftar sekarang dan nikmati kemudahan layanan pertanahan digital.</p>
         </div>
+        <a href="#" onclick="showPage('login');return false;"
+           class="inline-flex items-center gap-2 px-7 py-3 rounded-xl text-sm font-medium text-navy no-underline flex-shrink-0 transition hover:-translate-y-0.5"
+           style="background:linear-gradient(135deg,#c9a84c,#e8c97a);box-shadow:0 4px 20px rgba(201,168,76,0.3);">
+          Masuk Sekarang →
+        </a>
+      </div>
+    </section>
+
+    <footer class="bg-navy border-t border-gold/15" style="padding:36px clamp(24px,4vw,60px);">
+      <div class="flex flex-col sm:flex-row justify-between items-center gap-5 text-center sm:text-left">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center font-playfair font-bold text-navy text-sm" style="background:linear-gradient(135deg,#c9a84c,#e8c97a);">EW</div>
+          <span class="font-playfair text-base text-white">E-<span class="text-gold">Warkah</span></span>
+        </div>
+        <p class="text-xs text-white/35">© 2026 Kementerian ATR/BPN RI. Hak Cipta Dilindungi.</p>
+      </div>
     </footer>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════ PAGE: PANDUAN ═══════════════════════ -->
+<div id="page-panduan" class="page">
+  <div class="pt-[72px]">
+
+    <div class="relative overflow-hidden" style="background:linear-gradient(135deg,#0d2340,#1a3a5c);padding:64px clamp(24px,4vw,60px) 56px;">
+      <div class="absolute inset-0" style="background-image:linear-gradient(rgba(201,168,76,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.06) 1px,transparent 1px);background-size:60px 60px;"></div>
+      <div class="relative max-w-2xl animate-fadeup">
+        <p class="text-xs font-medium text-gold uppercase tracking-widest mb-3">Panduan Penggunaan</p>
+        <h1 class="font-playfair font-bold text-white leading-tight mb-4" style="font-size:clamp(30px,4vw,50px);">
+          Cara Menggunakan<br><span class="text-gold">E-Warkah</span>
+        </h1>
+        <p class="text-white/60 text-sm leading-relaxed max-w-lg">
+          Ikuti langkah-langkah berikut untuk mengajukan dan mengelola warkah tanah Anda secara digital dengan mudah dan aman.
+        </p>
+      </div>
+    </div>
+
+    <!-- Steps -->
+    <section class="bg-cream" style="padding:64px clamp(24px,4vw,60px);">
+      <p class="text-xs font-medium text-gold uppercase tracking-widest mb-10 text-center">Langkah demi Langkah</p>
+      <div class="max-w-2xl mx-auto flex flex-col gap-10">
+
+        <div class="step-item flex gap-5">
+          <div class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center font-playfair font-bold text-navy text-lg"
+               style="background:linear-gradient(135deg,#c9a84c,#e8c97a);">1</div>
+          <div class="pt-2">
+            <h3 class="font-playfair text-lg font-semibold text-navy mb-2">Buat Akun & Masuk</h3>
+            <p class="text-sm text-text-muted leading-relaxed">Daftarkan akun Anda menggunakan NIK dan nomor HP aktif. Verifikasi melalui OTP yang dikirim ke nomor Anda, lalu masuk ke sistem E-Warkah.</p>
+          </div>
+        </div>
+
+        <div class="step-item flex gap-5">
+          <div class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center font-playfair font-bold text-navy text-lg"
+               style="background:linear-gradient(135deg,#c9a84c,#e8c97a);">2</div>
+          <div class="pt-2">
+            <h3 class="font-playfair text-lg font-semibold text-navy mb-2">Isi Formulir Peminjaman</h3>
+            <p class="text-sm text-text-muted leading-relaxed">Lengkapi data peminjaman meliputi nomor sertifikat, keperluan peminjaman, dan identitas pemohon. Unggah dokumen pendukung yang diperlukan.</p>
+          </div>
+        </div>
+
+        <div class="step-item flex gap-5">
+          <div class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center font-playfair font-bold text-navy text-lg"
+               style="background:linear-gradient(135deg,#c9a84c,#e8c97a);">3</div>
+          <div class="pt-2">
+            <h3 class="font-playfair text-lg font-semibold text-navy mb-2">Tunggu Verifikasi</h3>
+            <p class="text-sm text-text-muted leading-relaxed">Petugas BPN akan memverifikasi permohonan Anda dalam 1–3 hari kerja. Status permohonan dapat dipantau secara real-time melalui dashboard.</p>
+          </div>
+        </div>
+
+        <div class="step-item flex gap-5">
+          <div class="flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center font-playfair font-bold text-navy text-lg"
+               style="background:linear-gradient(135deg,#c9a84c,#e8c97a);">4</div>
+          <div class="pt-2">
+            <h3 class="font-playfair text-lg font-semibold text-navy mb-2">Unduh atau Ambil Warkah</h3>
+            <p class="text-sm text-text-muted leading-relaxed">Setelah disetujui, unduh salinan digital warkah atau ambil langsung di kantor BPN terdekat sesuai jadwal yang ditentukan.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="bg-white" style="padding:64px clamp(24px,4vw,60px);">
+      <div class="max-w-2xl mx-auto">
+        <p class="text-xs font-medium text-gold uppercase tracking-widest mb-3 text-center">FAQ</p>
+        <h2 class="font-playfair font-semibold text-navy text-center mb-10" style="font-size:clamp(22px,3vw,34px);">Pertanyaan yang Sering Diajukan</h2>
+
+        <div class="flex flex-col gap-3">
+
+          <div class="border border-black/7 rounded-xl overflow-hidden">
+            <button onclick="toggleFaq(this)" class="w-full flex justify-between items-center p-5 text-left bg-white hover:bg-cream/60 transition-colors">
+              <span class="font-medium text-navy text-sm pr-4">Siapa yang bisa mengajukan peminjaman warkah?</span>
+              <span class="faq-plus text-gold text-2xl leading-none flex-shrink-0">+</span>
+            </button>
+            <div class="faq-body px-5 pb-5 text-sm text-text-muted leading-relaxed">
+              Peminjaman warkah dapat diajukan oleh pemilik tanah, ahli waris yang sah, notaris/PPAT yang ditunjuk, atau pihak yang memiliki kuasa tertulis dari pemilik tanah. Semua pemohon wajib memiliki akun terverifikasi di E-Warkah.
+            </div>
+          </div>
+
+          <div class="border border-black/7 rounded-xl overflow-hidden">
+            <button onclick="toggleFaq(this)" class="w-full flex justify-between items-center p-5 text-left bg-white hover:bg-cream/60 transition-colors">
+              <span class="font-medium text-navy text-sm pr-4">Berapa lama proses persetujuan peminjaman?</span>
+              <span class="faq-plus text-gold text-2xl leading-none flex-shrink-0">+</span>
+            </button>
+            <div class="faq-body px-5 pb-5 text-sm text-text-muted leading-relaxed">
+              Proses verifikasi dan persetujuan berlangsung 1–3 hari kerja tergantung kelengkapan dokumen dan antrian permohonan di kantor wilayah yang dituju.
+            </div>
+          </div>
+
+          <div class="border border-black/7 rounded-xl overflow-hidden">
+            <button onclick="toggleFaq(this)" class="w-full flex justify-between items-center p-5 text-left bg-white hover:bg-cream/60 transition-colors">
+              <span class="font-medium text-navy text-sm pr-4">Apakah ada biaya untuk menggunakan layanan ini?</span>
+              <span class="faq-plus text-gold text-2xl leading-none flex-shrink-0">+</span>
+            </button>
+            <div class="faq-body px-5 pb-5 text-sm text-text-muted leading-relaxed">
+              Layanan E-Warkah tidak dikenakan biaya pendaftaran. Namun, biaya resmi sesuai PNBP dapat berlaku untuk jenis layanan tertentu sesuai peraturan yang berlaku.
+            </div>
+          </div>
+
+          <div class="border border-black/7 rounded-xl overflow-hidden">
+            <button onclick="toggleFaq(this)" class="w-full flex justify-between items-center p-5 text-left bg-white hover:bg-cream/60 transition-colors">
+              <span class="font-medium text-navy text-sm pr-4">Dokumen apa saja yang perlu disiapkan?</span>
+              <span class="faq-plus text-gold text-2xl leading-none flex-shrink-0">+</span>
+            </button>
+            <div class="faq-body px-5 pb-5 text-sm text-text-muted leading-relaxed">
+              Dokumen yang umumnya diperlukan: fotokopi KTP pemohon, fotokopi sertifikat tanah, surat kuasa (jika dikuasakan), dan surat keterangan keperluan peminjaman. Unggah dalam format PDF/JPG maks. 2MB per file.
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <footer class="bg-navy border-t border-gold/15" style="padding:36px clamp(24px,4vw,60px);">
+      <div class="flex flex-col sm:flex-row justify-between items-center gap-5 text-center sm:text-left">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center font-playfair font-bold text-navy text-sm" style="background:linear-gradient(135deg,#c9a84c,#e8c97a);">EW</div>
+          <span class="font-playfair text-base text-white">E-<span class="text-gold">Warkah</span></span>
+        </div>
+        <p class="text-xs text-white/35">© 2026 Kementerian ATR/BPN RI. Hak Cipta Dilindungi.</p>
+      </div>
+    </footer>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════ PAGE: TENTANG ═══════════════════════ -->
+<div id="page-tentang" class="page">
+  <div class="pt-[72px]">
+
+    <div class="relative overflow-hidden" style="background:linear-gradient(135deg,#0d2340,#1a3a5c);padding:64px clamp(24px,4vw,60px) 56px;">
+      <div class="absolute inset-0" style="background-image:linear-gradient(rgba(201,168,76,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.06) 1px,transparent 1px);background-size:60px 60px;"></div>
+      <div class="relative max-w-2xl animate-fadeup">
+        <p class="text-xs font-medium text-gold uppercase tracking-widest mb-3">Tentang Kami</p>
+        <h1 class="font-playfair font-bold text-white leading-tight mb-4" style="font-size:clamp(30px,4vw,50px);">
+          Mengenal<br><span class="text-gold">E-Warkah</span>
+        </h1>
+        <p class="text-white/60 text-sm leading-relaxed max-w-lg">
+          Platform Kantor Pertanahan Kabupaten Morowali untuk digitalisasi layanan peminjaman Buku Tanah/ Surat Ukur dan Warkah.
+        </p>
+      </div>
+    </div>
+
+    <section class="bg-cream" style="padding:64px clamp(24px,4vw,60px);">
+      <div class="max-w-3xl mx-auto text-center mb-14">
+        <p class="text-xs font-medium text-gold uppercase tracking-widest mb-3">Latar Belakang</p>
+        <h2 class="font-playfair font-semibold text-navy mb-5" style="font-size:clamp(22px,3vw,34px);">Mengapa E-Warkah Hadir?</h2>
+        <p class="text-sm text-text-muted leading-relaxed">
+          E-Warkah lahir dari kebutuhan nyata masyarakat yang selama ini harus datang langsung ke kantor BPN untuk mengurus warkah tanah — proses yang memakan waktu, tenaga, dan biaya. Dengan teknologi digital, kami menghadirkan solusi yang memungkinkan masyarakat mengakses layanan pertanahan kapan saja dan di mana saja, tanpa mengorbankan keabsahan dan keamanan dokumen.
+        </p>
+      </div>
+    </section>
+
+    <section class="bg-white" style="padding:64px clamp(24px,4vw,60px);">
+      <div class="max-w-2xl mx-auto text-center mb-10">
+        <p class="text-xs font-medium text-gold uppercase tracking-widest mb-3">Hubungi Kami</p>
+        <h2 class="font-playfair font-semibold text-navy" style="font-size:clamp(22px,3vw,34px);">Ada Pertanyaan?</h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 max-w-3xl mx-auto">
+        <div class="rounded-xl p-6 text-center border border-gold/20" style="background:rgba(201,168,76,0.04);">
+          <div class="text-2xl mb-3">📞</div>
+          <h4 class="font-medium text-navy text-sm mb-1.5">Telepon</h4>
+          <p class="text-xs text-text-muted">0800-1-234567<br>(Bebas pulsa)</p>
+        </div>
+        <div class="rounded-xl p-6 text-center border border-gold/20" style="background:rgba(201,168,76,0.04);">
+          <div class="text-2xl mb-3">✉️</div>
+          <h4 class="font-medium text-navy text-sm mb-1.5">Email</h4>
+          <p class="text-xs text-text-muted">layanan@atrbpn.go.id</p>
+        </div>
+        <div class="rounded-xl p-6 text-center border border-gold/20" style="background:rgba(201,168,76,0.04);">
+          <div class="text-2xl mb-3">🕐</div>
+          <h4 class="font-medium text-navy text-sm mb-1.5">Jam Layanan</h4>
+          <p class="text-xs text-text-muted">Senin–Jumat<br>08.00–16.00 WIB</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bg-navy border-t border-gold/15" style="padding:36px clamp(24px,4vw,60px);">
+      <div class="flex flex-col sm:flex-row justify-between items-center gap-5 text-center sm:text-left">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center font-playfair font-bold text-navy text-sm" style="background:linear-gradient(135deg,#c9a84c,#e8c97a);">EW</div>
+          <span class="font-playfair text-base text-white">E-<span class="text-gold">Warkah</span></span>
+        </div>
+        <p class="text-xs text-white/35">© 2026 Kementerian ATR/BPN RI. Hak Cipta Dilindungi.</p>
+      </div>
+    </footer>
+  </div>
+</div>
+
+
+
+<!-- ═══════════════════════ SCRIPTS ═══════════════════════ -->
+<script>
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    document.querySelectorAll('.nav-link').forEach(a => {
+      a.classList.remove('active');
+      if (a.dataset.page === id) a.classList.add('active');
+    });
+  }
+
+  // Hamburger
+  const hamburger = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const bar1 = document.getElementById('bar1');
+  const bar2 = document.getElementById('bar2');
+  const bar3 = document.getElementById('bar3');
+
+  hamburger.addEventListener('click', () => {
+    mobileMenu.classList.toggle('open');
+    if (mobileMenu.classList.contains('open')) {
+      bar1.style.transform = 'translateY(8px) rotate(45deg)';
+      bar2.style.opacity = '0';
+      bar3.style.transform = 'translateY(-8px) rotate(-45deg)';
+    } else {
+      bar1.style.transform = bar2.style.opacity = bar3.style.transform = '';
+    }
+  });
+
+  function closeMobile() {
+    mobileMenu.classList.remove('open');
+    bar1.style.transform = bar2.style.opacity = bar3.style.transform = '';
+  }
+
+  // FAQ accordion
+  function toggleFaq(btn) {
+    const body = btn.nextElementSibling;
+    const icon = btn.querySelector('.faq-plus');
+    const isOpen = body.classList.contains('open');
+
+    document.querySelectorAll('.faq-body').forEach(b => b.classList.remove('open'));
+    document.querySelectorAll('.faq-plus').forEach(i => i.classList.remove('open'));
+
+    if (!isOpen) {
+      body.classList.add('open');
+      icon.classList.add('open');
+    }
+  }
+</script>
+
 </body>
 </html>
