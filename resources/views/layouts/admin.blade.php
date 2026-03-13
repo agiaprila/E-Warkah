@@ -241,7 +241,7 @@
           <p class="font-playfair font-semibold text-white text-sm tracking-wide leading-tight">
             E-<span style="color:#c9a84c;">Warkah</span>
           </p>
-          <p class="text-xs" style="color:rgba(201,168,76,0.42);">ATR/BPN</p>
+          <p class="text-xs" style="color:rgba(201,168,76,0.42);">Kantah Kab. Morowali</p>
         </div>
       </a>
     </div>

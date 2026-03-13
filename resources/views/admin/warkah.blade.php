@@ -14,7 +14,7 @@
 @section('content')
 
 <div class="mb-6">
-    <h1 class="font-playfair font-bold text-navy dark:text-white text-2xl">Buku Tanah / Surat Ukur</h1>
+    <h1 class="font-playfair font-bold text-navy dark:text-white text-2xl">Warkah</h1>
     <p class="text-sm text-gray-500 dark:text-white/40 mt-1">Kelola data peminjaman warkah</p>
 </div>
 

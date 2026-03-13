@@ -318,77 +318,131 @@
   </footer>
 </div>
 
-
 <!-- ══════════════════ PAGE: HISTORY PEMINJAMAN ══════════════════ -->
 <div id="page-history" class="page">
   <div class="pt-[72px]">
 
+    {{-- Hero --}}
     <div class="relative overflow-hidden" style="background:linear-gradient(135deg,#0d2340,#1a3a5c);padding:64px clamp(24px,4vw,60px) 56px;">
       <div class="absolute inset-0" style="background-image:linear-gradient(rgba(201,168,76,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.06) 1px,transparent 1px);background-size:60px 60px;"></div>
       <div class="relative max-w-2xl animate-fadeup">
-        <p class="text-xs font-medium text-gold uppercase tracking-widest mb-3">Layanan Utama</p>
+        <p class="text-xs font-medium text-gold uppercase tracking-widest mb-3">Rekap Data</p>
         <h1 class="font-playfair font-bold text-white leading-tight mb-4" style="font-size:clamp(30px,4vw,50px);">
-          Layanan Pertanahan yang<br><span class="text-gold">Modern & Terpercaya</span>
+          History<br><span class="text-gold">Peminjaman</span>
         </h1>
         <p class="text-white/60 text-sm leading-relaxed max-w-lg">
-          Kami menghadirkan sistem pengelolaan warkah tanah yang efisien, aman, dan mudah digunakan untuk seluruh masyarakat Indonesia.
+          Rekap seluruh data peminjaman Buku Tanah, Surat Ukur, dan Warkah di Kantor Pertanahan Morowali.
         </p>
       </div>
     </div>
 
-    <section class="bg-cream" style="padding:64px clamp(24px,4vw,60px);">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
-        <div class="feature-card bg-white border border-black/5 rounded-2xl p-7 hover:-translate-y-1 hover:border-gold/25 hover:shadow-xl">
-          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5" style="background:rgba(201,168,76,0.1);">📁</div>
-          <h3 class="font-playfair text-lg font-semibold text-navy mb-2.5">Peminjaman Warkah</h3>
-          <p class="text-sm text-text-muted leading-relaxed">Ajukan peminjaman warkah tanah secara daring tanpa perlu mengunjungi kantor. Proses cepat dan mudah.</p>
-        </div>
-        <div class="feature-card bg-white border border-black/5 rounded-2xl p-7 hover:-translate-y-1 hover:border-gold/25 hover:shadow-xl">
-          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5" style="background:rgba(201,168,76,0.1);">🔍</div>
-          <h3 class="font-playfair text-lg font-semibold text-navy mb-2.5">Penelusuran Dokumen</h3>
-          <p class="text-sm text-text-muted leading-relaxed">Telusuri riwayat dan status dokumen warkah tanah Anda dengan sistem pencarian yang akurat dan real-time.</p>
-        </div>
-        <div class="feature-card bg-white border border-black/5 rounded-2xl p-7 hover:-translate-y-1 hover:border-gold/25 hover:shadow-xl">
-          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5" style="background:rgba(201,168,76,0.1);">🔒</div>
-          <h3 class="font-playfair text-lg font-semibold text-navy mb-2.5">Keamanan Data</h3>
-          <p class="text-sm text-text-muted leading-relaxed">Dokumen pertanahan dijaga dengan enkripsi tingkat tinggi dan sistem autentikasi berlapis sesuai standar pemerintah.</p>
-        </div>
-        <div class="feature-card bg-white border border-black/5 rounded-2xl p-7 hover:-translate-y-1 hover:border-gold/25 hover:shadow-xl">
-          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5" style="background:rgba(201,168,76,0.1);">📋</div>
-          <h3 class="font-playfair text-lg font-semibold text-navy mb-2.5">Riwayat Lengkap</h3>
-          <p class="text-sm text-text-muted leading-relaxed">Pantau seluruh riwayat transaksi peminjaman warkah Anda kapan saja dengan laporan yang lengkap dan transparan.</p>
-        </div>
-        <div class="feature-card bg-white border border-black/5 rounded-2xl p-7 hover:-translate-y-1 hover:border-gold/25 hover:shadow-xl">
-          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5" style="background:rgba(201,168,76,0.1);">⚡</div>
-          <h3 class="font-playfair text-lg font-semibold text-navy mb-2.5">Proses Cepat</h3>
-          <p class="text-sm text-text-muted leading-relaxed">Pengajuan diproses dalam hitungan jam. Tidak perlu antre panjang, semua bisa dilakukan dari genggaman Anda.</p>
-        </div>
-        <div class="feature-card bg-white border border-black/5 rounded-2xl p-7 hover:-translate-y-1 hover:border-gold/25 hover:shadow-xl">
-          <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-5" style="background:rgba(201,168,76,0.1);">🏛️</div>
-          <h3 class="font-playfair text-lg font-semibold text-navy mb-2.5">Resmi & Sah</h3>
-          <p class="text-sm text-text-muted leading-relaxed">Seluruh layanan berdasarkan regulasi Kementerian ATR/BPN yang berlaku dan diakui secara hukum di Indonesia.</p>
-        </div>
-      </div>
+    {{-- Tabel --}}
+    <section style="background:#f4f1eb;padding:40px clamp(24px,4vw,60px) 64px;">
+      <div class="bg-white rounded-xl border border-black/5 overflow-hidden">
 
-      <!-- CTA Banner -->
-      <div class="rounded-2xl p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6"
-           style="background:linear-gradient(135deg,#0d2340,#1a3a5c);">
-        <div>
-          <h3 class="font-playfair text-xl font-semibold text-white mb-1.5">Siap Mengajukan Warkah?</h3>
-          <p class="text-white/50 text-sm">Daftar sekarang dan nikmati kemudahan layanan pertanahan digital.</p>
+        <div class="flex items-center justify-between px-6 py-4 border-b border-black/5">
+          <h2 class="font-playfair font-semibold text-navy text-base">Data Peminjaman</h2>
+          <div class="relative hidden sm:block">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">
+              <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+              </svg>
+            </span>
+            <input type="text" id="historySearch" placeholder="Cari data..."
+                   class="pl-8 pr-3 py-2 text-xs rounded-lg border border-gray-200
+                          focus:outline-none focus:border-yellow-400 transition-colors w-44">
+          </div>
         </div>
-        <a href="#" onclick="showPage('login');return false;"
-           class="inline-flex items-center gap-2 px-7 py-3 rounded-xl text-sm font-medium text-navy no-underline flex-shrink-0 transition hover:-translate-y-0.5"
-           style="background:linear-gradient(135deg,#c9a84c,#e8c97a);box-shadow:0 4px 20px rgba(201,168,76,0.3);">
-          Masuk Sekarang →
-        </a>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm" id="historyTable">
+            <thead>
+              <tr class="border-b border-black/5" style="background:rgba(201,168,76,0.05);">
+                <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider w-12">No</th>
+                <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Jenis</th>
+                <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Unit Pinjaman</th>
+                <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Nama Peminjam</th>
+                <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Kecamatan</th>
+                <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Desa</th>
+                <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Tgl Pinjam</th>
+                <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Tgl Kembali</th>
+                <th class="text-left px-6 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-black/4">
+              @forelse($peminjaman as $index => $item)
+              <tr class="hover:bg-gray-50 transition-colors history-row">
+                <td class="px-6 py-3.5 text-xs text-gray-400">{{ $index + 1 }}</td>
+                <td class="px-6 py-3.5">
+                  @if($item->jenis === 'Warkah')
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+                          style="background:rgba(201,168,76,0.1);color:#c9a84c;border:1px solid rgba(201,168,76,0.2);">
+                      Warkah
+                    </span>
+                  @else
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium"
+                          style="background:rgba(99,102,241,0.1);color:#6366f1;border:1px solid rgba(99,102,241,0.2);">
+                      Buku Tanah
+                    </span>
+                  @endif
+                </td>
+                <td class="px-6 py-3.5 text-sm font-medium text-gray-800">{{ $item->unit_pinjaman }}</td>
+                <td class="px-6 py-3.5 text-sm text-gray-700">{{ $item->nama_peminjam }}</td>
+                <td class="px-6 py-3.5 text-sm text-gray-600">{{ $item->kecamatan }}</td>
+                <td class="px-6 py-3.5 text-sm text-gray-600">{{ $item->desa }}</td>
+                <td class="px-6 py-3.5 text-sm text-gray-600">
+                  {{ \Carbon\Carbon::parse($item->tanggal_peminjaman)->format('d/m/Y') }}
+                </td>
+                <td class="px-6 py-3.5 text-sm text-gray-600">
+                  {{ $item->tanggal_pengembalian ? \Carbon\Carbon::parse($item->tanggal_pengembalian)->format('d/m/Y') : '-' }}
+                </td>
+                <td class="px-6 py-3.5">
+                  @if($item->status === 'dipinjam')
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium"
+                          style="background:rgba(234,179,8,0.1);color:#ca8a04;border:1px solid rgba(234,179,8,0.2);">
+                      <span class="w-1.5 h-1.5 rounded-full bg-yellow-500"></span>Dipinjam
+                    </span>
+                  @else
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium"
+                          style="background:rgba(34,197,94,0.1);color:#16a34a;border:1px solid rgba(34,197,94,0.2);">
+                      <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>Kembali
+                    </span>
+                  @endif
+                </td>
+              </tr>
+              @empty
+              <tr>
+                <td colspan="9" class="px-6 py-16 text-center">
+                  <div class="flex flex-col items-center gap-3">
+                    <div class="w-14 h-14 rounded-2xl flex items-center justify-center"
+                         style="background:rgba(201,168,76,0.08);">
+                      <svg class="w-7 h-7" style="color:#c9a84c;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                              d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                      </svg>
+                    </div>
+                    <p class="font-medium text-gray-500 text-sm">Belum ada data peminjaman</p>
+                  </div>
+                </td>
+              </tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
+
+        <div class="px-6 py-3 border-t border-black/5">
+          <p class="text-xs text-gray-400">Menampilkan {{ $peminjaman->count() }} data</p>
+        </div>
+
       </div>
     </section>
 
     <footer class="bg-navy border-t border-gold/15" style="padding:36px clamp(24px,4vw,60px);">
       <div class="flex flex-col sm:flex-row justify-between items-center gap-5 text-center sm:text-left">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-lg flex items-center justify-center font-playfair font-bold text-navy text-sm" style="background:linear-gradient(135deg,#c9a84c,#e8c97a);">EW</div>
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center font-playfair font-bold text-navy text-sm"
+               style="background:linear-gradient(135deg,#c9a84c,#e8c97a);">EW</div>
           <span class="font-playfair text-base text-white">E-<span class="text-gold">Warkah</span></span>
         </div>
         <p class="text-xs text-white/35">© 2026 Kementerian ATR/BPN RI. Hak Cipta Dilindungi.</p>
@@ -396,6 +450,7 @@
     </footer>
   </div>
 </div>
+
 
 
 <!-- ═══════════════════════ PAGE: PANDUAN ═══════════════════════ -->
@@ -638,6 +693,14 @@
       icon.classList.add('open');
     }
   }
+
+  // Search in history
+  document.getElementById('historySearch')?.addEventListener('input', function() {
+    const keyword = this.value.toLowerCase();
+    document.querySelectorAll('#historyTable tbody tr.history-row').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(keyword) ? '' : 'none';
+    });
+  });
 </script>
 
 </body>
