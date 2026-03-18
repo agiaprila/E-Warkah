@@ -1,49 +1,47 @@
 <?php
-
 namespace App\Http\Controllers;
-
 use App\Models\Warkah;
 use App\Models\BukuTanah;
+use App\Models\Unit;
 
 class AdminController extends Controller
 {
     public function dashboard()
     {
-        $warkah     = Warkah::latest()->get();
-        $buku       = BukuTanah::latest()->get();
+        $warkah = Warkah::with('village.district')->latest()->get();
+        $buku   = BukuTanah::with('village.district')->latest()->get();
 
-        // Gabungkan kedua koleksi
+        // Gabungkan kedua koleksi dengan field yang seragam
         $peminjaman = $warkah->map(fn($item) => (object)[
-            'id'                   => $item->id,
-            'jenis'                => 'Warkah',
-            'unit_pinjaman'        => $item->unit_pinjaman,
-            'nama_peminjam'        => $item->nama_peminjam,
-            'tanggal_peminjaman'   => $item->tanggal_peminjaman,
-            'desa'                 => $item->desa,
-            'kecamatan'            => $item->kecamatan,
-            'nomor_hak'            => $item->nomor_hak,
-            'tanggal_pengembalian' => $item->tanggal_pengembalian,
-            'status'               => $item->status,
+            'id'           => $item->id,
+            'jenis'        => 'Warkah',
+            'borrower_unit' => $item->unit->name ?? '-',
+            'borrower_name'=> $item->borrower_name,
+            'borrow_date'  => $item->borrow_date,
+            'village'      => $item->village->name ?? '-',
+            'district'     => $item->village->district->name ?? '-',
+            'right_number' => $item->right_number,
+            'return_date'  => $item->return_date,
+            'status'       => $item->status,
         ])->merge(
             $buku->map(fn($item) => (object)[
-                'id'                   => $item->id,
-                'jenis'                => 'Buku Tanah',
-                'unit_pinjaman'        => $item->unit_pinjaman,
-                'nama_peminjam'        => $item->nama_peminjam,
-                'tanggal_peminjaman'   => $item->tanggal_peminjaman,
-                'desa'                 => $item->desa,
-                'kecamatan'            => $item->kecamatan,
-                'nomor_hak'            => $item->nomor_hak,
-                'tanggal_pengembalian' => $item->tanggal_pengembalian,
-                'status'               => $item->status,
+                'id'           => $item->id,
+                'jenis'        => 'Buku Tanah',
+                'borrower_unit'=> $item->unit_id->name ?? '-',
+                'borrower_name'=> $item->borrower_name,
+                'borrow_date'  => $item->borrow_date,
+                'village'      => $item->village->name ?? '-',
+                'district'     => $item->village->district->name ?? '-',
+                'right_number' => $item->right_number,
+                'return_date'  => $item->return_date,
+                'status'       => $item->status,
             ])
-        )->sortByDesc('tanggal_peminjaman')->values();
+        )->sortByDesc('borrow_date')->values();
 
-        // Hitung stats
-        $totalDokumen    = $warkah->count() + $buku->count();
-        $sedangDipinjam  = $warkah->where('status','dipinjam')->count() + $buku->where('status','dipinjam')->count();
-        $sudahKembali    = $warkah->where('status','kembali')->count()  + $buku->where('status','kembali')->count();
-        $totalPeminjaman = $totalDokumen;
+        $totalDokumen   = $warkah->count() + $buku->count();
+        $sedangDipinjam = $warkah->where('status', 'dipinjam')->count() + $buku->where('status', 'dipinjam')->count();
+        $sudahKembali   = $warkah->where('status', 'kembali')->count()  + $buku->where('status', 'kembali')->count();
+        $totalPeminjaman= $totalDokumen;
 
         return view('admin.dashboard', compact(
             'peminjaman',

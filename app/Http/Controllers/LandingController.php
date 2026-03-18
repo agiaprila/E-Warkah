@@ -1,7 +1,5 @@
 <?php
-
 namespace App\Http\Controllers;
-
 use App\Models\Warkah;
 use App\Models\BukuTanah;
 
@@ -9,44 +7,39 @@ class LandingController extends Controller
 {
     public function index()
     {
-        $warkah = Warkah::latest()->get();
-        $buku   = BukuTanah::latest()->get();
+        $warkah = Warkah::with('village.district', 'unit')->latest()->get();
+        $buku   = BukuTanah::with('village.district', 'unit')->latest()->get();
 
         $peminjaman = $warkah->map(fn($item) => (object)[
-            'jenis'                => 'Warkah',
-            'unit_pinjaman'        => $item->unit_pinjaman,
-            'nama_peminjam'        => $item->nama_peminjam,
-            'tanggal_peminjaman'   => $item->tanggal_peminjaman,
-            'desa'                 => $item->desa,
-            'kecamatan'            => $item->kecamatan,
-            'nomor_hak'            => $item->nomor_hak,
-            'tanggal_pengembalian' => $item->tanggal_pengembalian,
-            'status'               => $item->status,
+            'jenis'         => 'Warkah',
+            'borrower_unit' => $item->unit->name ?? '-',  // string langsung
+            'borrower_name' => $item->borrower_name,
+            'right_number'  => $item->right_number,
+            'village'       => $item->village->name ?? '-',
+            'district'      => $item->village->district->name ?? '-',
+            'borrow_date'   => $item->borrow_date,
+            'return_date'   => $item->return_date,
+            'status'        => $item->status,
         ])->merge(
             $buku->map(fn($item) => (object)[
-                'jenis'                => 'Buku Tanah',
-                'unit_pinjaman'        => $item->unit_pinjaman,
-                'nama_peminjam'        => $item->nama_peminjam,
-                'tanggal_peminjaman'   => $item->tanggal_peminjaman,
-                'desa'                 => $item->desa,
-                'kecamatan'            => $item->kecamatan,
-                'nomor_hak'            => $item->nomor_hak,
-                'tanggal_pengembalian' => $item->tanggal_pengembalian,
-                'status'               => $item->status,
+                'jenis'         => 'Buku Tanah',
+                'borrower_unit' => $item->unit->name ?? '-',  // sama
+                'borrower_name' => $item->borrower_name,
+                'right_number'  => $item->right_number,
+                'village'       => $item->village->name ?? '-',
+                'district'      => $item->village->district->name ?? '-',
+                'borrow_date'   => $item->borrow_date,
+                'return_date'   => $item->return_date,
+                'status'        => $item->status,
             ])
-        )->sortByDesc('tanggal_peminjaman')->values();
+        )->sortByDesc('borrow_date')->values();
 
-        $totalDokumen    = $warkah->count() + $buku->count();
-        $sedangDipinjam  = $warkah->where('status','dipinjam')->count() + $buku->where('status','dipinjam')->count();
-        $sudahKembali    = $warkah->where('status','kembali')->count()  + $buku->where('status','kembali')->count();
-        $totalPeminjaman = $totalDokumen;
+        $totalDokumen   = $warkah->count() + $buku->count();
+        $sedangDipinjam = $warkah->where('status','dipinjam')->count() + $buku->where('status','dipinjam')->count();
+        $sudahKembali   = $warkah->where('status','kembali')->count()  + $buku->where('status','kembali')->count();
 
         return view('landing.index', compact(
-            'peminjaman',
-            'totalDokumen',
-            'sedangDipinjam',
-            'sudahKembali',
-            'totalPeminjaman'
+            'peminjaman', 'totalDokumen', 'sedangDipinjam', 'sudahKembali'
         ));
     }
 }
