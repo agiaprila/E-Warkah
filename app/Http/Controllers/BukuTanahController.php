@@ -1,91 +1,136 @@
 <?php
-
 namespace App\Http\Controllers;
-
 use Illuminate\Http\Request;
 use App\Models\BukuTanah;
+use App\Models\District;
+use App\Models\Village;
+use App\Models\Unit;
 
 class BukuTanahController extends Controller
 {
     public function index()
     {
-        $buku = BukuTanah::latest()->get();
-        return view('admin.buku-tanah', compact('buku'));
-    }
+        $buku = BukuTanah::with('village.district', 'unit')->latest()->paginate(10);
+        $districts = District::orderBy('name')->get();
+        $villages = Village::orderBy('name')->get();
+        $units = Unit::orderBy('name')->get();
 
+        return view('admin.buku-tanah', compact('buku', 'districts', 'villages', 'units'));
+    }
 
     public function store(Request $request)
     {
         $request->validate([
-            'unit_pinjaman'        => 'required|string',
-            'nama_peminjam'        => 'required|string|max:255',
-            'tanggal_peminjaman'   => 'required|date',
-            'desa'                 => 'required|string|max:255',
-            'kecamatan'            => 'required|string|max:255',
-            'nomor_hak'            => 'required|string|max:255',
-            'tanggal_pengembalian' => 'nullable|date',
-            'status'               => 'required|in:dipinjam,kembali',
+            'unit_id' => 'required|exists:units,id',
+            'borrower_name' => 'required|string|max:255',
+            'applicant_name' => 'required|string|max:255',
+            'right_holder_name' => 'required|string|max:255',
+            'right_number' => 'required|string|max:255',
+            'village_id' => 'required|exists:villages,id',
+            'borrow_date' => 'required|date',
+            'return_date' => 'nullable|date|after_or_equal:borrow_date',
+            'status' => 'required|in:dipinjam,kembali',
         ]);
 
-        BukuTanah::create($request->all());
+        BukuTanah::create($request->only([
+            'unit_id',
+            'borrower_name',
+            'applicant_name',
+            'right_holder_name',
+            'right_number',
+            'village_id',
+            'borrow_date',
+            'return_date',
+            'status',
+        ]));
 
         return redirect()->route('admin.buku.index')
-                         ->with('success', 'Data buku tanah berhasil ditambahkan.');
+            ->with('success', 'Data buku tanah berhasil ditambahkan.');
     }
 
     public function update(Request $request, $id)
-        {
-            $item = BukuTanah::findOrFail($id);
-            $request->validate([
-                'unit_pinjaman'        => 'required|string',
-                'nama_peminjam'        => 'required|string|max:255',
-                'tanggal_peminjaman'   => 'required|date',
-                'desa'                 => 'required|string|max:255',
-                'kecamatan'            => 'required|string|max:255',
-                'nomor_hak'            => 'required|string|max:255',
-                'tanggal_pengembalian' => 'nullable|date',
-                'status'               => 'required|in:dipinjam,kembali',
+    {
+        $item = BukuTanah::findOrFail($id);
+
+        $request->validate([
+            'unit_id' => 'required|exists:units,id',
+            'borrower_name' => 'required|string|max:255',
+            'applicant_name' => 'required|string|max:255',
+            'right_holder_name' => 'required|string|max:255',
+            'right_number' => 'required|string|max:255',
+            'village_id' => 'required|exists:villages,id',
+            'borrow_date' => 'required|date',
+            'return_date' => 'nullable|date|after_or_equal:borrow_date',
+            'status' => 'required|in:dipinjam,kembali',
+        ]);
+
+        $item->update($request->only([
+            'unit_id',
+            'borrower_name',
+            'applicant_name',
+            'right_holder_name',
+            'right_number',
+            'village_id',
+            'borrow_date',
+            'return_date',
+            'status',
+        ]));
+
+        return redirect()->route('admin.buku.index')
+            ->with('success', 'Data berhasil diupdate.');
+    }
+
+    public function destroy($id)
+    {
+        BukuTanah::findOrFail($id)->delete();
+        return redirect()->route('admin.buku.index')
+            ->with('success', 'Data berhasil dihapus.');
+    }
+
+    public function export()
+    {
+        $buku = BukuTanah::with('village.district')->latest()->get();
+        $filename = 'data-buku-tanah-' . date('Ymd') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"$filename\"",
+        ];
+
+        $callback = function () use ($buku) {
+            $file = fopen('php://output', 'w');
+            fputcsv($file, [
+                'No',
+                'Unit Peminjam',
+                'Nama Peminjam',
+                'Nama Pemohon',
+                'Pemegang Hak',
+                'Nomor Hak',
+                'Desa',
+                'Kecamatan',
+                'Tgl Peminjaman',
+                'Tgl Pengembalian',
+                'Status',
             ]);
-            $item->update($request->all());
-            return redirect()->route('admin.buku.index')->with('success', 'Data berhasil diupdate.');
-        }
 
-        public function destroy($id)
-        {
-            BukuTanah::findOrFail($id)->delete();
-            return redirect()->route('admin.buku.index')->with('success', 'Data berhasil dihapus.');
-        }
+            foreach ($buku as $i => $item) {
+                fputcsv($file, [
+                    $i + 1,
+                    $item->unit_id->name ?? '-',
+                    $item->borrower_name,
+                    $item->applicant_name,
+                    $item->right_holder_name,
+                    $item->right_number,
+                    $item->village->name ?? '-',
+                    $item->village->district->name ?? '-',
+                    $item->borrow_date,
+                    $item->return_date ?? '-',
+                    $item->status,
+                ]);
+            }
+            fclose($file);
+        };
 
-        public function export()
-        {
-            $buku = BukuTanah::latest()->get();
-            $filename = 'data-buku-tanah-' . date('Ymd') . '.csv';
-
-            $headers = [
-                'Content-Type'        => 'text/csv',
-                'Content-Disposition' => "attachment; filename=\"$filename\"",
-            ];
-
-            $callback = function() use ($buku) {
-                $file = fopen('php://output', 'w');
-                // Header kolom
-                fputcsv($file, ['No','Unit Pinjaman','Nama Peminjam','Tgl Peminjaman','Desa','Kecamatan','Nomor Hak','Tgl Pengembalian','Status']);
-                foreach ($buku as $i => $item) {
-                    fputcsv($file, [
-                        $i + 1,
-                        $item->unit_pinjaman,
-                        $item->nama_peminjam,
-                        $item->tanggal_peminjaman,
-                        $item->desa,
-                        $item->kecamatan,
-                        $item->nomor_hak,
-                        $item->tanggal_pengembalian ?? '-',
-                        $item->status,
-                    ]);
-                }
-                fclose($file);
-            };
-
-            return response()->stream($callback, 200, $headers);
-        }
+        return response()->stream($callback, 200, $headers);
+    }
 }
